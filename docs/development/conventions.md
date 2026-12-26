@@ -1,0 +1,79 @@
+# Development Conventions
+
+These conventions apply to all modules. They focus on the rules that protect security, data compatibility and
+testability. Architecture rules are in [modules.md](../architecture/modules.md). Package and naming rules are in
+[ADR-0004](../decisions/0004-package-naming-conventions.md).
+
+## 1. Java
+
+- Target Java 25. Use records for immutable values, with validation in the compact constructor.
+- Use constructor injection. Do not use field injection, static mutable state or service locators.
+- Keep methods small and focused. Prefer composition to inheritance.
+- Use no wildcard imports.
+- Public types and methods that can fail, or whose behaviour is security-relevant, have Javadoc that states their
+  preconditions and their `@throws` cases.
+- Do not use `System.out`, `System.err` or `printStackTrace()`. Use the logging facade chosen in Milestone 1.
+- Do not add a dependency without a row in the register in [ADR-0005](../decisions/0005-third-party-dependency-policy.md).
+
+## 2. Errors
+
+- Fail closed. If integrity or decryption cannot be confirmed, stop. Never return partial data as if it were complete.
+- Never swallow an exception. Either handle it with a specific action, or let it propagate.
+- Use a specific exception type for each failure that a caller can act on, for example
+  `DecryptionFailedException` or `ChunkIntegrityException` (ADR-0004).
+- Do not put secrets, file contents or key material in exception messages.
+- Constructors and factories throw `NullPointerException` for a missing argument and `IllegalArgumentException` for an
+  invalid value. Use of a closed key holder throws `IllegalStateException`. The one exception is
+  `UnsupportedFormatVersionException`, which a repository configuration throws for a version it does not read
+  ([ADR-0006](../decisions/0006-engine-core-contracts-and-domain-model.md)).
+
+## 3. Security coding rules
+
+- Use `SecureRandom` for nonces, salts and keys. Never use `java.util.Random` for anything security-relevant.
+- Never reuse a GCM nonce under the same key. Bound the number of encryptions per key, as described in the security model.
+- Compare authentication values in constant time, for example with `MessageDigest.isEqual`.
+- Hold passphrases as `char[]`, not `String`. Clear key arrays after use, with `Arrays.fill`, where practical.
+- Bound every size that comes from storage, a manifest or a network response: manifest size, descriptor size, chunk size,
+  and uncompressed size. Reject values outside the bound before allocating memory.
+- Validate every path that comes from a manifest or from storage. Reject absolute paths, `..` components, empty names
+  and NUL characters. Normalize the path and check that it stays inside the destination before writing.
+- Authenticate an encrypted object before parsing it. Parse with a strict schema, and reject unknown format versions.
+- Never serialize Java class names, package names or hash codes into repository objects.
+- Never log passphrases, keys, wrapped keys, recovery keys, credentials, tokens or file contents. The full policy is in
+  [security-model.md](../architecture/security-model.md#5-logging-policy).
+
+## 4. Storage and format
+
+- Format-critical constants (chunk size, algorithm identifiers, format version, key-derivation labels) are defined in one
+  place, in `engine-core`. Changing them is a format change and needs an ADR.
+- Repository format changes must come with a migration plan or a new repository. A silent change is never acceptable.
+- Writes to storage are atomic from the reader's point of view. A partially written object must never appear under its
+  final key.
+- A snapshot becomes visible only when its descriptor is written, and the descriptor is written last.
+- The values of format constants and associated data are pinned by tests with literal values (`RepositoryFormatTest`,
+  `AssociatedDataTest`). A change to a pinned value fails the tests until the test and its ADR change together.
+
+## 5. Testing
+
+- Use JUnit 5 (Jupiter) only.
+- Name unit tests `*Test` (Surefire). Name integration tests `*IT` (Failsafe, run by `verify`).
+- Mirror the main package structure in `src/test/java`.
+- Every behaviour has a test for its failure path. For storage and format code, this includes:
+  - corrupted, truncated, reordered and replayed objects;
+  - missing chunks;
+  - interrupted writes;
+  - permission errors;
+  - empty files, files of exactly 4 MiB, and files of 4 MiB plus one byte;
+  - input streams that return partial reads.
+- Tests are deterministic. Inject `Clock` and random sources. Do not use `Thread.sleep`.
+- Test names describe the behaviour, for example `rejectsPathEscapingDestination()`.
+- Do not write tests that only check constructors or getters, or that duplicate the implementation.
+- Known-answer tests (test vectors) guard every cryptographic primitive and every format constant. The vectors are
+  stored in the repository, and they are not generated by the code under test.
+
+## 6. Documentation
+
+- A change that affects architecture, a format, a security control or a dependency updates the matching document in
+  `docs/architecture/` and adds or updates an ADR.
+- Public Java APIs are documented in Javadoc. REST APIs are documented in OpenAPI from Milestone 4 (`docs/api/`).
+- A module's `<description>` in its POM and its `package-info.java` must match its responsibility.

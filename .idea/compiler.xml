@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="engine-restore" />
+        <module name="engine-application" />
+        <module name="engine-crypto" />
+        <module name="backup-storage-api" />
+        <module name="engine-compression" />
+        <module name="engine-core" />
+        <module name="backup-storage-local" />
+        <module name="engine-chunking" />
+        <module name="engine-manifest" />
+        <module name="engine-scanner" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="backup-storage-api" options="-Xlint:all -Werror" />
+      <module name="backup-storage-local" options="-Xlint:all -Werror" />
+      <module name="engine-application" options="-Xlint:all -Werror" />
+      <module name="engine-chunking" options="-Xlint:all -Werror" />
+      <module name="engine-compression" options="-Xlint:all -Werror" />
+      <module name="engine-core" options="-Xlint:all -Werror" />
+      <module name="engine-crypto" options="-Xlint:all -Werror" />
+      <module name="engine-manifest" options="-Xlint:all -Werror" />
+      <module name="engine-restore" options="-Xlint:all -Werror" />
+      <module name="engine-scanner" options="-Xlint:all -Werror" />
+    </option>
+  </component>
+</project>

@@ -1,0 +1,43 @@
+# Build output
+target/
+out/
+*.class
+
+# IntelliJ IDEA: shared project files such as .idea/misc.xml and .idea/modules.xml are kept
+*.iml
+.idea/workspace.xml
+.idea/shelf/
+.idea/dataSources/
+.idea/dataSources.local.xml
+.idea/httpRequests/
+.idea/queries/
+.idea/markdown.xml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Frontend (Milestone 5)
+node_modules/
+frontend/.next/
+frontend/out/
+
+# Secrets, keys and local runtime data: never commit these
+.env
+**.env
+.env.*
+**.env.*
+*.pem
+**.pem
+*.key
+**.key
+*.p12
+**.p12
+*.jks
+**.jks
+*.keystore
+**.keystore
+secrets/
+local-data/
+
+!**.env.example
